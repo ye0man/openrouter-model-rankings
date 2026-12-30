@@ -47,8 +47,11 @@ BENCHMARK_CATEGORIES = {
     "image": "Image Design",
 }
 ARENAS = ["models", "builders", "agents"]
+# Artificial Analysis retired its Coding Index and Agentic Index, and OpenRouter
+# now returns null for both. The Coding Agent Index took over for code. Nothing
+# replaced the Agentic Index, so that task stays empty unless it comes back.
 AA_INDICES = {
-    "coding_index": "Code / Software Dev",
+    "coding_agent_index": "Code / Software Dev",
     "intelligence_index": "General Intelligence / Reasoning",
     "agentic_index": "Agentic Workflows",
 }
