@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a static HTML dashboard from the processed rankings JSON."""
+"""Generate the static HTML dashboard and the public JSON feed from the processed rankings."""
 
 from __future__ import annotations
 
@@ -136,8 +136,21 @@ def to_js_json(data: dict) -> str:
     return serialized
 
 
+def write_feed(data: dict) -> None:
+    """Publish the rankings as compact JSON for pages on other sites.
+
+    The ``models`` catalog is left out: it is more than half the file, no page
+    reads it, and every ranking row already carries its own prices and features.
+    """
+    feed = {key: value for key, value in data.items() if key != "models"}
+    path = PUBLIC_DIR / "rankings.json"
+    path.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    logger.info(f"Wrote {path}")
+
+
 def main() -> int:
     data = load_data()
+    write_feed(data)
     last_updated = data.get("meta", {}).get("as_of", "unknown")
 
     rendered = HTML_TEMPLATE.format(
