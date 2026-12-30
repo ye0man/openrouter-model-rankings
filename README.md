@@ -1,12 +1,14 @@
 # OpenRouter Model Rankings
 
-A static, embeddable dashboard that answers the question: *“Which OpenRouter model should I use for this task?”*
+The data behind <https://www.jakedat.com/projects/openrouter-model-rankings>, which answers the question: *“Which OpenRouter model should I use for this task?”*
 
 It ranks models by task-specific quality, cost, and speed using data from OpenRouter, Artificial Analysis, and Design Arena.
 
+This repo fetches and scores the data every day and publishes it as JSON. The page itself lives in the [jakedat.com repo](https://github.com/ye0man/jakedat.com), and the old GitHub Pages address redirects there.
+
 ## What it shows
 
-- **Task grid** — at-a-glance cards for common tasks. Each card features two champions with equal billing:
+- **Task overview** — one row per task, with two picks:
   - **Best Overall** — the highest raw benchmark score in that task (cost-agnostic).
   - **Best Value** — the best cost/performance tradeoff (see scoring below).
   - Tasks: Code / Software Dev, General Intelligence / Reasoning, Agentic Workflows, UI Components, Web / Games, 3D Graphics, Data Visualization, Image Design.
@@ -37,12 +39,10 @@ openrouter-model-rankings/
 ├── .github/workflows/daily-update.yml  # GitHub Actions: fetch, build, deploy
 ├── scripts/
 │   ├── fetch_data.py                   # fetch + normalize + score data
-│   └── build_dashboard.py              # generate public/index.html and public/rankings.json
+│   └── build_dashboard.py              # write the JSON feed and the redirect page
 ├── public/
-│   ├── index.html                      # generated dashboard
-│   ├── rankings.json                   # generated public feed
-│   ├── app.js                          # client-side interactivity
-│   └── style.css                       # dashboard styles
+│   ├── index.html                      # generated redirect to jakedat.com
+│   └── rankings.json                   # generated public feed
 ├── data/
 │   ├── models.json                     # generated model metadata
 │   └── rankings.json                   # generated rankings
@@ -78,21 +78,14 @@ openrouter-model-rankings/
    export OPENROUTER_API_KEY="sk-or-v1-..."
    ```
 
-4. Fetch data and build the dashboard:
+4. Fetch data and build the feed:
 
    ```bash
    python scripts/fetch_data.py
    python scripts/build_dashboard.py
    ```
 
-5. Preview locally:
-
-   ```bash
-   cd public
-   python -m http.server 8123
-   ```
-
-   Open <http://localhost:8123>.
+To see new data on the page before it is published, run the jakedat.com site against your local `public/rankings.json`, as `src/lib/feeds.js` in that repo explains.
 
 ## Deploy on GitHub Pages
 
@@ -100,21 +93,7 @@ openrouter-model-rankings/
 2. Go to **Settings → Secrets and variables → Actions** and add a repository secret named `OPENROUTER_API_KEY`.
 3. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 4. The `daily-update.yml` workflow will run every day at 06:00 UTC and on demand via workflow dispatch.
-5. Your site will be published at `https://YOUR_USERNAME.github.io/openrouter-model-rankings/`.
-
-## Embed on your site
-
-Add an iframe where you want it to appear:
-
-```html
-<iframe
-  src="https://YOUR_USERNAME.github.io/openrouter-model-rankings/"
-  width="100%"
-  height="900"
-  style="border: none;"
-  title="OpenRouter Model Rankings">
-</iframe>
-```
+5. The feed will be published at `https://YOUR_USERNAME.github.io/openrouter-model-rankings/rankings.json`.
 
 ## JSON feed
 

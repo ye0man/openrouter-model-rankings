@@ -34,7 +34,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python scripts/fetch_data.py
 
-      - name: Build dashboard HTML
+      - name: Build feed and redirect page
         run: python scripts/build_dashboard.py
 
       - name: Upload GitHub Pages artifact
